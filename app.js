@@ -497,6 +497,7 @@
 
   function runCalculation() {
     setError('');
+    setInfoBanner('');
     handleBaseIpInput();
 
     const baseIp = els.baseIp.value.trim();
@@ -621,8 +622,12 @@
   populateCidrSelect();
   initTheme();
 
-  els.baseIp.addEventListener('input', handleBaseIpInput);
+  els.baseIp.addEventListener('input', () => {
+    setInfoBanner('');
+    handleBaseIpInput();
+  });
   els.baseIp.addEventListener('blur', handleBaseIpInput);
+  els.baseCidr.addEventListener('change', () => setInfoBanner(''));
 
   els.btnAddSubnet.addEventListener('click', () => {
     const { hostsInput } = createSubnetRow();

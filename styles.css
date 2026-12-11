@@ -236,6 +236,9 @@ body {
 .cidr-slash {
   position: absolute;
   left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  line-height: 1;
   font-family: var(--font-mono);
   font-weight: 600;
   color: var(--text-muted);
@@ -243,7 +246,8 @@ body {
 }
 
 .cidr-select-wrap select {
-  padding-left: 24px;
+  padding: 0 8px 0 24px;
+  line-height: normal;
   font-family: var(--font-mono);
   font-weight: 500;
   cursor: pointer;
@@ -326,6 +330,14 @@ body {
   align-items: center;
 }
 
+@media (max-width: 520px) {
+  .subnet-list-head,
+  .subnet-row {
+    grid-template-columns: 1fr 84px 32px;
+    gap: 6px;
+  }
+}
+
 .subnet-row input.hosts-input {
   font-family: var(--font-mono);
   text-align: right;
@@ -365,6 +377,8 @@ body {
   align-items: center;
   justify-content: center;
   gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
   border-radius: var(--radius-sm);
   font-family: var(--font-sans);
   font-weight: 600;
@@ -502,10 +516,12 @@ body {
 }
 
 .stat-value {
-  font-size: 1.15rem;
+  font-size: clamp(0.95rem, 1.15vw, 1.12rem);
   font-weight: 700;
   color: var(--text);
-  word-break: break-word;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .stat-sub {
