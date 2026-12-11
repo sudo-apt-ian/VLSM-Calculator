@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VLSM Subnet Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-left">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="6" rx="2" />
+            <rect x="2" y="15" width="8" height="6" rx="2" />
+            <rect x="14" y="15" width="8" height="6" rx="2" />
+            <path d="M12 9v3" />
+            <path d="M6 12h12" />
+            <path d="M6 12v3" />
+            <path d="M18 12v3" />
+          </svg>
+        </div>
+        <div>
+          <h1>VLSM Subnet Calculator</h1>
+          <p class="subtitle">Variable-Length Subnet Mask planner for IPv4 networks</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost" id="btnLoadExample" title="Load sample office network">
+          Load Example
+        </button>
+        <button type="button" class="btn btn-ghost" id="btnThemeToggle" title="Toggle light/dark theme" aria-label="Toggle theme">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- Input Panel -->
+      <section class="card input-card" aria-labelledby="configHeading">
+        <div class="card-header">
+          <h2 id="configHeading">Network Configuration</h2>
+          <button type="button" class="btn btn-text" id="btnReset">Reset</button>
+        </div>
+
+        <form id="vlsmForm" novalidate>
+          <div class="network-input-group">
+            <div class="field field-ip">
+              <label for="baseIp">Major Network IP Address</label>
+              <input
+                type="text"
+                id="baseIp"
+                name="baseIp"
+                placeholder="e.g. 192.168.10.0"
+                value="192.168.10.0"
+                autocomplete="off"
+                spellcheck="false"
+                required
+              />
+              <span class="field-hint">Tip: You can also paste CIDR notation like <code>10.0.0.0/22</code></span>
+            </div>
+
+            <div class="field field-cidr">
+              <label for="baseCidr">CIDR Prefix</label>
+              <div class="cidr-select-wrap">
+                <span class="cidr-slash">/</span>
+                <select id="baseCidr" name="baseCidr" aria-label="CIDR Prefix"></select>
+              </div>
+            </div>
+          </div>
+
+          <div id="networkMetaBanner" class="info-banner hidden" role="status"></div>
+
+          <div class="subnets-section">
+            <div class="subnets-header">
+              <div>
+                <h3>Subnet Requirements</h3>
+                <p class="section-desc">Enter the number of usable hosts needed per subnet. Subnets are automatically sorted largest-first.</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnAddSubnet">
+                + Add Subnet
+              </button>
+            </div>
+
+            <div class="subnet-list-head" aria-hidden="true">
+              <span>Subnet Name</span>
+              <span>Hosts Needed</span>
+              <span></span>
+            </div>
+
+            <div id="subnetRows" class="subnet-rows"></div>
+          </div>
+
+          <div id="errorBanner" class="error-banner hidden" role="alert"></div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-lg" id="btnCalculate">
+              Calculate VLSM Subnets
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Results Panel -->
+      <section class="results-column" aria-labelledby="resultsHeading">
+        <div id="emptyState" class="card empty-state">
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <path d="M3 9h18" />
+              <path d="M9 21V9" />
+            </svg>
+          </div>
+          <h3>Ready to Subnet</h3>
+          <p>Enter your major IPv4 network and host requirements on the left, then click <strong>Calculate VLSM Subnets</strong>.</p>
+        </div>
+
+        <div id="resultsContainer" class="results-container hidden">
+          <!-- Summary Stats -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-label">Major Network</span>
+              <span class="stat-value mono" id="statMajorNetwork">—</span>
+              <span class="stat-sub" id="statMajorMask">—</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Total IP Space</span>
+              <span class="stat-value" id="statTotalSpace">—</span>
+              <span class="stat-sub" id="statSubnetCount">—</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Allocated IPs</span>
+              <span class="stat-value" id="statAllocated">—</span>
+              <span class="stat-sub" id="statUtilization">—</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Unallocated IPs</span>
+              <span class="stat-value" id="statRemaining">—</span>
+              <span class="stat-sub" id="statRemainingRange">—</span>
+            </div>
+          </div>
+
+          <!-- Visual Address Space Allocation Bar -->
+          <div class="card allocation-card">
+            <div class="card-header compact">
+              <h3>Address Space Allocation</h3>
+              <span class="mono muted-text" id="allocationSummaryLabel"></span>
+            </div>
+            <div id="allocationBar" class="allocation-bar" role="img" aria-label="Visual breakdown of IP address space allocation"></div>
+            <div id="allocationLegend" class="allocation-legend"></div>
+          </div>
+
+          <!-- VLSM Results Table -->
+          <div class="card table-card">
+            <div class="card-header">
+              <div>
+                <h2 id="resultsHeading">VLSM Allocation Table</h2>
+                <p class="section-desc">Click any IP address or mask to copy it to your clipboard.</p>
+              </div>
+              <div class="table-actions">
+                <label class="toggle-inline">
+                  <input type="checkbox" id="chkWildcard" />
+                  <span>Wildcard Mask</span>
+                </label>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnCopyTable">Copy Table</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnExportCsv">Export CSV</button>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table class="vlsm-table" id="vlsmTable">
+                <thead>
+                  <tr>
+                    <th>Subnet</th>
+                    <th class="num">Hosts Needed</th>
+                    <th class="num">Usable Hosts</th>
+                    <th>Network Address</th>
+                    <th>Subnet Mask</th>
+                    <th class="wildcard-col hidden">Wildcard Mask</th>
+                    <th>First Usable</th>
+                    <th>Last Usable</th>
+                    <th>Broadcast Address</th>
+                  </tr>
+                </thead>
+                <tbody id="vlsmTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
