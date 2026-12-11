@@ -453,9 +453,8 @@
       tr.appendChild(tdUsable);
 
       // Network Address + CIDR
-      tr.appendChild(
-        makeCopyCell(`${s.networkAddress}/${s.prefix}`, `<span class="cidr-pill">/${s.prefix}</span>`)
-      );
+      const tdNet = makeCopyCell(s.networkAddress, `<span class="cidr-pill">/${s.prefix}</span>`);
+      tr.appendChild(tdNet);
 
       // Subnet Mask
       tr.appendChild(makeCopyCell(s.subnetMask));
